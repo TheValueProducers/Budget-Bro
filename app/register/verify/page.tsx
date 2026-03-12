@@ -1,25 +1,23 @@
-"use server"
 import { redirect } from "next/navigation"
-import User from "@/models/auth"
-import connectDB from "@/lib/mongo"
+import { makeVerifyEmail } from "@/composition/verifyEmailFactory";
+import { cookies } from "next/headers";
+
 export default async function Verify({
   searchParams,
 }: {
   searchParams: { token?: string }
 }) {
-
-  await connectDB();
-  const token = searchParams.token
-  const dbToken = await User.findOne({token})
   
- 
+  
+  const token = (await searchParams).token;
 
-  if (!dbToken) {
-    return <p>Invalid token</p>
+  if (!token) {
+    console.log("Invalid or missing token")
+    return <p>Invalid or missing token</p>
   }
-  dbToken.isVerified = true
-  await dbToken.save()
+  
+  const usecase = makeVerifyEmail();
+  (await usecase).execute(token)
 
-
-  redirect("/login")
+  redirect("/login");
 }

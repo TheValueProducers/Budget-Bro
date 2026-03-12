@@ -12,7 +12,7 @@ if (!cached) {
   cached = (global as any).mongoose = { conn: null, promise: null };
 }
 
-async function connectDB() {
+export default async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
@@ -25,5 +25,3 @@ async function connectDB() {
   cached.conn = await cached.promise;
   return cached.conn;
 }
-
-export default connectDB;

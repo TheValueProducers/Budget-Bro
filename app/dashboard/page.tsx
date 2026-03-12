@@ -1,6 +1,5 @@
-import '@/app/globals.css'
-export default function DashboardPage(){
-    return(
-        <h1> This is dashboard </h1>
-    )
+import DashboardPage from '@/components/page/dashboard'
+
+export default function Page() {
+    return <DashboardPage />
 }

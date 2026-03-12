@@ -1,9 +1,26 @@
-import NextAuth from 'next-auth';
-import { authConfig } from './auth.config';
- 
-export default NextAuth(authConfig).auth;
- 
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+
+export const proxy = auth((request) => {
+  const { pathname } = request.nextUrl;
+  const isLoggedIn = !!request.auth;
+
+  if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
+    if (isLoggedIn) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (!isLoggedIn) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  return NextResponse.next();
+});
+
 export const config = {
-  // https://nextjs.org/docs/app/api-reference/file-conventions/proxy#matcher
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+  matcher: [
+    "/((?!api/auth|_next/static|_next/image|favicon.ico|public).*)",
+  ],
 };
